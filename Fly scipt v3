@@ -1,0 +1,122 @@
+--// NASH FLY SCRIPT V3 - Fly with Superman Animation
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local root = character:WaitForChild("HumanoidRootPart")
+local humanoid = character:WaitForChild("Humanoid")
+
+-- Fly Settings
+local flying = false
+local speed = 60
+local direction = Vector3.zero
+
+-- Create UI
+local gui = Instance.new("ScreenGui")
+gui.Name = "NashFlyScriptV3"
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 260, 0, 340)
+frame.Position = UDim2.new(0.5, -130, 0.5, -170)
+frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,40)
+title.BackgroundColor3 = Color3.fromRGB(35,35,35)
+title.Text = "Fly Script V3"
+title.TextColor3 = Color3.new(1,1,1)
+title.TextScaled = true
+title.Font = Enum.Font.SourceSansBold
+title.Parent = frame
+
+-- Toggle Button
+local toggle = Instance.new("TextButton")
+toggle.Size = UDim2.new(1,-20,0,40)
+toggle.Position = UDim2.new(0,10,0,60)
+toggle.Text = "FLY: OFF"
+toggle.BackgroundColor3 = Color3.fromRGB(170,0,0)
+toggle.TextColor3 = Color3.new(1,1,1)
+toggle.TextScaled = true
+toggle.Parent = frame
+
+-- Movement Buttons
+local function createButton(text, pos)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(0,70,0,50)
+	btn.Position = pos
+	btn.Text = text
+	btn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+	btn.TextColor3 = Color3.new(1,1,1)
+	btn.TextScaled = true
+	btn.Parent = frame
+	return btn
+end
+
+local forward = createButton("W", UDim2.new(0.5,-35,0,120))
+local left = createButton("A", UDim2.new(0.2,-35,0,180))
+local back = createButton("S", UDim2.new(0.5,-35,0,180))
+local right = createButton("D", UDim2.new(0.8,-35,0,180))
+local up = createButton("UP", UDim2.new(0.3,-35,0,240))
+local down = createButton("DOWN", UDim2.new(0.7,-35,0,240))
+
+-- BodyVelocity
+local bv = Instance.new("BodyVelocity")
+bv.MaxForce = Vector3.new(1e5,1e5,1e5)
+bv.Velocity = Vector3.zero
+bv.Parent = root
+
+-- Fly Animation Setup
+local flyAnim = Instance.new("Animation")
+flyAnim.AnimationId = "rbxassetid://507771019" -- Superman-like flying animation
+local animTrack = humanoid:LoadAnimation(flyAnim)
+animTrack.Priority = Enum.AnimationPriority.Action
+
+-- Toggle Fly
+toggle.MouseButton1Click:Connect(function()
+	flying = not flying
+	if flying then
+		toggle.Text = "FLY: ON"
+		toggle.BackgroundColor3 = Color3.fromRGB(0,170,0)
+		animTrack:Play() -- Play flying animation
+	else
+		toggle.Text = "FLY: OFF"
+		toggle.BackgroundColor3 = Color3.fromRGB(170,0,0)
+		animTrack:Stop()
+		bv.Velocity = Vector3.zero
+	end
+end)
+
+-- Button Controls
+local function holdButton(button, vector)
+	button.MouseButton1Down:Connect(function()
+		direction += vector
+	end)
+	button.MouseButton1Up:Connect(function()
+		direction -= vector
+	end)
+end
+
+holdButton(forward, Vector3.new(0,0,-1))
+holdButton(back, Vector3.new(0,0,1))
+holdButton(left, Vector3.new(-1,0,0))
+holdButton(right, Vector3.new(1,0,0))
+holdButton(up, Vector3.new(0,1,0))
+holdButton(down, Vector3.new(0,-1,0))
+
+-- Fly Movement Loop
+RunService.RenderStepped:Connect(function()
+	if flying and direction.Magnitude > 0 then
+		bv.Velocity = direction.Unit * speed
+	else
+		bv.Velocity = Vector3.zero
+	end
+end)
